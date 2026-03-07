@@ -1,0 +1,10 @@
+# Exclude legacy hashicorp/oci so Terraform uses oracle/oci only.
+# Use this file when running Terraform:
+#   export TF_CLI_CONFIG_FILE="$(pwd)/terraform.rc"
+#   terraform init -upgrade
+#   terraform plan -var-file=terraform.tfvars
+provider_installation {
+  direct {
+    exclude = ["registry.terraform.io/hashicorp/oci"]
+  }
+}

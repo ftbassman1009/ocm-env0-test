@@ -1,0 +1,36 @@
+# -----------------------------------------------------------------------------
+# Launch OCI compute instances from cloned boot and block volumes
+# Uses Instance Principal when run from an OCI instance (e.g. Oracle Linux)
+# -----------------------------------------------------------------------------
+
+module "instance_from_volumes" {
+  source   = "./modules/instance-from-volumes"
+  for_each = { for i, inst in var.instances : "instance-${i}" => inst }
+
+  compartment_id = var.compartment_id
+  instance_key   = each.key
+  name_prefix    = var.name_prefix
+
+  boot_volume_source_ocid   = each.value.boot_volume_source_ocid
+  block_volume_source_ocids = coalesce(each.value.block_volume_source_ocids, [])
+
+  subnet_id        = each.value.subnet_id
+  assign_public_ip = coalesce(each.value.assign_public_ip, false)
+  nsg_ids          = coalesce(each.value.nsg_ids, [])
+  private_ip       = each.value.private_ip
+  hostname_label  = each.value.hostname_label
+
+  shape          = coalesce(each.value.shape, "VM.Standard.E4.Flex")
+  ocpus          = coalesce(each.value.ocpus, 2)
+  memory_in_gbs  = coalesce(each.value.memory_in_gbs, 16)
+
+  display_name = coalesce(each.value.display_name, "instance-from-volume")
+
+  are_legacy_imds_endpoints_disabled = coalesce(each.value.are_legacy_imds_endpoints_disabled, true)
+
+  boot_volume_clone_display_name   = each.value.boot_volume_clone_display_name
+  block_volume_clone_display_names = each.value.block_volume_clone_display_names
+
+  instance_tags     = var.instance_tags
+  volume_clone_tags = var.volume_clone_tags
+}
