@@ -1,0 +1,98 @@
+# Example tfvars for launching OCI instances from cloned boot/block volumes.
+# Run Terraform from an OCI instance (Oracle Linux) using Instance Principal only (no API keys).
+# Copy to terraform.tfvars and set your OCIDs and options.
+
+region = "us-phoenix-1"
+compartment_id              = "ocid1.compartment.oc1..aaaaaaaa..."
+name_prefix                 = "dr"   # optional: use "" for no prefix on clone display names
+
+# Source volume OCIDs (replicated/source boot and block volumes to clone)
+instances = [
+  {
+    display_name = "app-server-1"
+
+    boot_volume_source_ocid   = "ocid1.bootvolume.oc1.phx.aaaaaaaa..."
+    block_volume_source_ocids = [
+      "ocid1.volume.oc1.phx.bbbbbbbb...",
+      "ocid1.volume.oc1.phx.cccccccc..."
+    ]
+
+    subnet_id = "ocid1.subnet.oc1.phx.xxxxxxxx..."
+    nsg_ids   = ["ocid1.networksecuritygroup.oc1.phx.yyyyyyyy..."]
+
+    shape         = "VM.Standard.E4.Flex"
+    ocpus         = 2
+    memory_in_gbs = 16
+
+    # optional: custom display names for volume clones (otherwise auto-generated)
+    # boot_volume_clone_display_name   = "app1-boot-clone"
+    # block_volume_clone_display_names = ["app1-data-1", "app1-data-2"]
+    # optional: size and performance for clones (omit = use source; set to resize or change VPU later)
+    # boot_volume_clone_size_in_gbs   = 256
+    # boot_volume_clone_vpus_per_gb   = 20
+    # block: single value for all, or per-volume lists (same order as block_volume_source_ocids)
+    # block_volume_clone_size_in_gbs  = 1024
+    # block_volume_clone_vpus_per_gb  = 10
+    # block_volume_clone_sizes_in_gbs = [1024, 512]      # one per block volume
+    # block_volume_clone_vpus_per_gbs = [20, 10]         # one per block volume
+    # availability_domain = null
+    # private_ip          = "10.0.1.10"
+    # hostname_label      = "app1"
+    # optional: unique tags for this instance (override root-level instance_tags and volume_clone_tags)
+    # instance_tags = {
+    #   freeform_tags = { Environment = "dr", Role = "app1" }
+    #   defined_tags  = { "Oracle-Tags.CostCenter" = "app1" }
+    # }
+    # volume_clone_tags = {
+    #   freeform_tags = { Environment = "dr", Source = "replicated" }
+    #   defined_tags  = { "Oracle-Tags.CostCenter" = "app1" }
+    # }
+  },
+  {
+    display_name = "app-server-2"
+
+    boot_volume_source_ocid   = "ocid1.bootvolume.oc1.phx.dddddddd..."
+    block_volume_source_ocids = []
+
+    subnet_id = "ocid1.subnet.oc1.phx.xxxxxxxx..."
+    nsg_ids   = []
+
+    shape         = "VM.Standard.E4.Flex"
+    ocpus         = 4
+    memory_in_gbs = 32
+  }
+]
+
+# Root-level tags apply to all instances/volumes unless overridden by per-instance instance_tags/volume_clone_tags.
+instance_tags = {
+  freeform_tags = {
+    Environment = "dr"
+    ManagedBy   = "terraform"
+  }
+  # defined_tags: use tag namespace. Key = "Namespace.TagKey", value = tag value.
+  # Replace namespace and key names with ones that exist in your tenancy (e.g. Oracle-Tags, or your custom namespace).
+  defined_tags = {}
+  # Example with tag namespace (uncomment and set your namespace/tag keys):
+  # defined_tags = {
+  #   "Oracle-Tags.CreatedBy"  = "terraform"
+  #   "Oracle-Tags.CostCenter" = "dr"
+  # }
+  # Custom namespace example:
+  # defined_tags = {
+  #   "MyNamespace.Project" = "ocm"
+  #   "MyNamespace.Env"     = "dr"
+  # }
+}
+
+volume_clone_tags = {
+  freeform_tags = {
+    Environment = "dr"
+    Source      = "replicated"
+  }
+  defined_tags = {}
+  # Example with tag namespace:
+  # defined_tags = {
+  #   "Oracle-Tags.CreatedBy"  = "terraform"
+  #   "Oracle-Tags.CostCenter" = "dr"
+  # }
+}
