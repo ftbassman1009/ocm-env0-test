@@ -47,7 +47,7 @@ resource "oci_core_boot_volume" "clone" {
 
 # Create mode: look up source block volumes (skip when overrides set or manage_existing_clones).
 data "oci_core_volume" "source_block" {
-  for_each = (!var.manage_existing_clones && length(coalesce(var.block_volume_availability_domains, [])) == 0) ? toset(var.block_volume_source_ocids) : {}
+  for_each = (!var.manage_existing_clones && length(coalesce(var.block_volume_availability_domains, [])) == 0) ? toset(var.block_volume_source_ocids) : toset([])
 
   volume_id = each.value
 }
