@@ -32,9 +32,9 @@ resource "oci_core_boot_volume" "clone" {
   size_in_gbs = local.boot_size_in_gbs
   vpus_per_gb = local.boot_vpus_per_gb
 
-  # Only set source_details when creating from source; omit when manage_existing_clones so clones are disassociated from sources
+  # source_details: provider requires at least one block. Use original source OCID so Terraform does not see a change (avoids destroy/recreate). In manage mode keep boot_volume_source_ocid set to the original source boot volume OCID in tfvars for this reason only.
   dynamic "source_details" {
-    for_each = (!var.manage_existing_clones && var.boot_volume_source_ocid != null) ? [1] : []
+    for_each = var.boot_volume_source_ocid != null ? [1] : []
     content {
       type = "bootVolume"
       id   = var.boot_volume_source_ocid
