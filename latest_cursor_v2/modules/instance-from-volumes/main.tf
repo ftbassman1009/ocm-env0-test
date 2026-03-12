@@ -32,12 +32,12 @@ resource "oci_core_boot_volume" "clone" {
   size_in_gbs = local.boot_size_in_gbs
   vpus_per_gb = local.boot_vpus_per_gb
 
-  # Only set source_details when creating from source; omit when manage_existing_clones so clones are disassociated from sources
+  # source_details required by provider schema. Create: use source boot volume. Manage: use clone's own OCID so schema is satisfied and we don't reference the original source.
   dynamic "source_details" {
-    for_each = (!var.manage_existing_clones && var.boot_volume_source_ocid != null) ? [1] : []
+    for_each = var.manage_existing_clones ? (var.boot_volume_clone_id != null ? [1] : []) : (!var.manage_existing_clones && var.boot_volume_source_ocid != null ? [1] : [])
     content {
       type = "bootVolume"
-      id   = var.boot_volume_source_ocid
+      id   = var.manage_existing_clones ? var.boot_volume_clone_id : var.boot_volume_source_ocid
     }
   }
 
